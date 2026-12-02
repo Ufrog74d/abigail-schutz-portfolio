@@ -390,10 +390,10 @@ body.editing .ph-label { display: none; }
 }
 .pk-tools select { flex: 2 1 240px; }
 .pk-tools input { flex: 1 1 180px; }
-.pk-grid { overflow-y: auto; padding: 2px 22px 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; align-content: start; }
-.pk-item { position: relative; padding: 0; border: 0; background: var(--wall); cursor: pointer; aspect-ratio: 1; overflow: hidden; outline-offset: 2px; }
-.pk-item .sq { position: absolute; inset: 0; transition: transform .3s; }
-.pk-item:hover .sq { transform: scale(1.05); }
+.pk-grid { overflow-y: auto; padding: 4px 22px 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; align-content: start; }
+.pk-item { position: relative; padding: 0; border: 0; background: var(--wall); cursor: pointer; aspect-ratio: 1; overflow: hidden; outline-offset: 3px; }
+.pk-item .sq { position: absolute; inset: 0; background-color: #efeeeb; transition: transform .3s; }
+.pk-item:hover .sq { transform: scale(1.03); }
 .pk-item[aria-pressed="true"] { outline: 3px solid var(--line); }
 .pk-item .tag {
   position: absolute; left: 6px; top: 6px; background: var(--white); color: var(--ink);
@@ -494,7 +494,7 @@ body.editing .ph-label { display: none; }
   .lb-bottom { flex-wrap: wrap; }
   .resume-actions { justify-items: start; }
   .r-skills { grid-template-columns: minmax(0, 1fr); }
-  .pk-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .pk-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 4px 16px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -1069,6 +1069,10 @@ function spriteStyle(x) {
   const col = x.c % 10, row = Math.floor(x.c / 10);
   return `background-image:url(photos/sheets/sheet-${x.s}.jpg);background-position:${col * 100 / 9}% ${row * 100 / 9}%`;
 }
+/* The photo picker uses fit-N sheets: same positions, but each cell shows the whole photo, uncropped */
+function fitStyle(x) {
+  return spriteStyle(x).replace(`sheet-${x.s}.jpg`, `fit-${x.s}.jpg`);
+}
 function realAr(p) {
   if (p && p.crop && p.crop.w) return `${p.crop.w} / ${p.crop.h}`;
   return (p && p.img && LIB[p.img]) ? `${LIB[p.img].w} / ${LIB[p.img].h}` : null;
@@ -1381,7 +1385,7 @@ function drawGrid() {
     ? list.map(x => {
         const sel = x.id === pk.sel;
         const tag = sel ? `<span class="tag pick">Selected</span>` : (used.has(x.id) ? `<span class="tag">In use</span>` : "");
-        return `<button type="button" class="pk-item" data-img="${x.id}" aria-pressed="${sel}" title="${esc(x.folder + " / " + x.name)}"><span class="sq" style="${spriteStyle(x)}"></span>${tag}${x.pdf ? `<span class="tag pdf">PDF page 1</span>` : ""}</button>`;
+        return `<button type="button" class="pk-item" data-img="${x.id}" aria-pressed="${sel}" title="${esc(x.folder + " / " + x.name)}"><span class="sq" style="${fitStyle(x)}"></span>${tag}${x.pdf ? `<span class="tag pdf">PDF page 1</span>` : ""}</button>`;
       }).join("")
     : `<p class="pk-empty">No photos match. Try another folder or clear the search.</p>`;
 }
