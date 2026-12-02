@@ -193,6 +193,13 @@ img[data-photo]:not([src]), img[data-hero]:not([src]) { visibility: hidden; }
   display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 44px var(--gap);
 }
 .tile-wrap { position: relative; min-width: 0; }
+.cats { display: grid; gap: clamp(48px, 6vw, 72px); }
+.cat-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap;
+  font-size: .74rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--line);
+  padding-bottom: 12px; margin-bottom: 26px; border-bottom: 1px solid var(--rule);
+}
+.cat-head span { color: var(--ink-soft); font-weight: 400; }
 .tile-wrap.wide { grid-column: span 2; }
 .tile { text-decoration: none; display: grid; gap: 14px; align-content: start; min-width: 0; }
 .tile-wrap.wide .frame { aspect-ratio: auto; height: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 1.25); }
@@ -644,7 +651,7 @@ body.editing .ph-label { display: none; }
 
     <section class="work wrap" id="production-work" aria-labelledby="pw-h">
       <div class="work-head"><h2 id="pw-h">Production work</h2><p class="label" id="pw-count"></p></div>
-      <div class="tile-grid" id="grid-prod"></div>
+      <div class="cats" id="grid-prod"></div>
     </section>
 
     <section class="work wrap" id="school-work" aria-labelledby="sw-h">
@@ -1226,12 +1233,16 @@ function slotBtn(key, p) {
 function ddItem(it) {
   return `<li><a href="#${it.id}" data-id="${it.id}"><span class="dd-thumb">${media(it, photosOf(it)[0] || {}, 0, "1 / 1", { size: "thumb", sprite: true, label: false })}</span><span><span class="dd-title">${esc(it.title)}</span>${it.meta ? `<span class="dd-meta">${esc(it.meta)}</span>` : ""}</span></a></li>`;
 }
-function renderNav() {
-  document.getElementById("list-school").innerHTML = SCHOOL.map(ddItem).join("");
+/* Production shows sorted into PRODUCTION_CATEGORIES (shows not listed there go under "More shows") */
+function prodGroups() {
   const groups = PRODUCTION_CATEGORIES.map(c => ({ title: c.title, items: c.shows.map(id => PRODUCTION.find(it => it.id === id)).filter(Boolean) }));
   const rest = PRODUCTION.filter(it => !PRODUCTION_CATEGORIES.some(c => c.shows.includes(it.id)));
   if (rest.length) groups.push({ title: "More shows", items: rest });
-  document.getElementById("list-prod").innerHTML = groups.filter(g => g.items.length).map(g =>
+  return groups.filter(g => g.items.length);
+}
+function renderNav() {
+  document.getElementById("list-school").innerHTML = SCHOOL.map(ddItem).join("");
+  document.getElementById("list-prod").innerHTML = prodGroups().map(g =>
     `<p class="dd-head dd-group label">${esc(g.title)}</p><ul class="dd-list">${g.items.map(ddItem).join("")}</ul>`).join("");
 }
 
@@ -1273,7 +1284,8 @@ function gridHTML(items) {
   return items.map((it, i) => tile(it, i < extra)).join("");
 }
 function renderHome() {
-  document.getElementById("grid-prod").innerHTML = gridHTML(PRODUCTION);
+  document.getElementById("grid-prod").innerHTML = prodGroups().map((g, i) =>
+    `<div class="cat"><h3 class="cat-head" id="pw-cat-${i}">${esc(g.title)} <span>${g.items.length} ${g.items.length === 1 ? "show" : "shows"}</span></h3><div class="tile-grid">${gridHTML(g.items)}</div></div>`).join("");
   document.getElementById("grid-school").innerHTML = gridHTML(SCHOOL);
   document.getElementById("pw-count").textContent = PRODUCTION.length + " shows";
   document.getElementById("sw-count").textContent = SCHOOL.length + " classes";
@@ -1357,7 +1369,7 @@ function renderProject(it) {
   const group = GROUPS[it.group];
   const isProd = it.group === "production";
   const photos = photosOf(it);
-  const list = group.items, idx = list.indexOf(it);
+  const list = isProd ? prodGroups().flatMap(g => g.items) : group.items, idx = list.indexOf(it);
   const prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
   const typed = editOn ? editableKeys(it) : [];
   const cells = detailsOf(it).filter(([k, v]) => v || typed.includes(k)).map(([k, v]) => {
