@@ -100,6 +100,8 @@ button, input, select { font: inherit; color: inherit; }
 .dd-list a:hover, .dd-list a[aria-current="page"] { background: var(--wall); }
 .dd-thumb { display: block; width: 64px; }
 .dd-title { display: block; font-family: var(--display); font-size: 1.18rem; line-height: 1.1; }
+.dd-group + .dd-list { margin-bottom: 10px; }
+.dd-list + .dd-group { margin-top: 4px; }
 .dd-meta { display: block; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin-top: 3px; }
 
 .menu-btn { display: none; background: none; border: 1px solid var(--ink); padding: 10px 14px; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
@@ -511,6 +513,7 @@ body.editing .ph-label { display: none; }
   .dd > .nav-link .chev { display: none; }
   .dd-panel, .dd-panel.wide { position: static; opacity: 1; visibility: visible; transform: none; min-width: 0; box-shadow: none; border: 0; padding: 0 0 10px; background: transparent; }
   .dd-head { display: none; }
+  .dd-head.dd-group { display: block; padding: 10px 0 6px; margin: 0; font-size: .6rem; color: var(--line); }
   .dd-list a { padding: 6px 0; grid-template-columns: 52px minmax(0, 1fr); }
   .dd-thumb { width: 52px; }
 }
@@ -618,8 +621,7 @@ body.editing .ph-label { display: none; }
       <div class="dd" id="dd-prod">
         <button class="nav-link" type="button" id="dd-prod-btn" aria-expanded="false" aria-controls="dd-prod-panel">Production work <span class="chev" aria-hidden="true"></span></button>
         <div class="dd-panel wide" id="dd-prod-panel">
-          <p class="dd-head label">Shows</p>
-          <ul class="dd-list" id="list-prod"></ul>
+          <div id="list-prod"></div>
         </div>
       </div>
       <a class="nav-link" href="#personal-work">Personal work</a>
@@ -983,6 +985,12 @@ const PRODUCTION = [
   }
 ];
 
+/* Production work dropdown: each heading and the shows under it (by id, in this order) */
+const PRODUCTION_CATEGORIES = [
+  { title: "Hair & Makeup, Costumes, & Wardrobe", shows: ["cabaret", "ruthless", "blithe-spirit", "lightning-thief", "shakespeare-abridged", "cats", "carousel", "anything-goes"] },
+  { title: "Scenic & Props", shows: ["little-shop", "merrins-fall-concert"] }
+];
+
 const SCHOOL = [
   {
     id: "stagecraft", title: "Stagecraft", kind: "stage", meta: "Spring 2025",
@@ -1227,7 +1235,11 @@ function ddItem(it) {
 }
 function renderNav() {
   document.getElementById("list-school").innerHTML = SCHOOL.map(ddItem).join("");
-  document.getElementById("list-prod").innerHTML = PRODUCTION.map(ddItem).join("");
+  const groups = PRODUCTION_CATEGORIES.map(c => ({ title: c.title, items: c.shows.map(id => PRODUCTION.find(it => it.id === id)).filter(Boolean) }));
+  const rest = PRODUCTION.filter(it => !PRODUCTION_CATEGORIES.some(c => c.shows.includes(it.id)));
+  if (rest.length) groups.push({ title: "More shows", items: rest });
+  document.getElementById("list-prod").innerHTML = groups.filter(g => g.items.length).map(g =>
+    `<p class="dd-head dd-group label">${esc(g.title)}</p><ul class="dd-list">${g.items.map(ddItem).join("")}</ul>`).join("");
 }
 
 const dds = [...document.querySelectorAll(".dd")];
