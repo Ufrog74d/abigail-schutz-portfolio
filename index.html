@@ -8,7 +8,7 @@
 <meta name="description" content="Abigail Schutz — Theatrical Production & Design (BFA) at SUNY Fredonia, focusing on costume design and technology. Production work, school work, personal work and resume.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap">
 <style>
 /* Layout: a white-walled gallery. Full-bleed photographs, a hairline menu top-right,
    captions set as small white tags, and project pages that carry a drafting-style title block. */
@@ -61,7 +61,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 80px; position: relative; }
 .logo { text-decoration: none; display: grid; line-height: 1; flex-shrink: 0; }
-.logo-name { font-family: var(--display); font-size: 1.85rem; font-weight: 500; letter-spacing: .01em; }
+.logo-name { font-family: "Pinyon Script", var(--display); font-size: 2.35rem; font-weight: 400; letter-spacing: 0; line-height: .9; padding-right: .15em; }
 .logo-sub { font-size: .62rem; letter-spacing: .26em; text-transform: uppercase; color: var(--ink-soft); margin-top: 6px; }
 
 .nav { display: flex; align-items: center; gap: 0; }
@@ -420,6 +420,43 @@ body.editing .ph-label { display: none; }
 .pk-crop-row .btn { padding: 10px 14px; }
 .pk-cropped { font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--line); }
 
+/* Slideshow editor */
+.hero-edit {
+  position: absolute; top: 16px; right: max(18px, env(safe-area-inset-right, 0px)); z-index: 3;
+  background: var(--white); border: 1px solid var(--ink); padding: 10px 16px; cursor: pointer;
+  font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+}
+.hero-edit:hover { background: var(--ink); color: var(--paper); }
+.he-head-btns { display: flex; gap: 8px; }
+.he-head-btns .btn { padding: 10px 18px; }
+.hero-ed .pk-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.he-shows { overflow-y: auto; padding: 4px 22px 22px; border-right: 1px solid var(--rule); min-height: 0; }
+.he-show { padding: 16px 0 18px; border-bottom: 1px solid var(--rule); }
+.he-show h3 { font-family: var(--display); font-weight: 500; font-size: 1.35rem; line-height: 1.1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.he-show h3 small { font-family: var(--body, inherit); font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
+.he-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; margin-top: 12px; }
+.he-thumb { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: #efeeeb; cursor: pointer; overflow: hidden; outline-offset: 2px; }
+.he-thumb img, .he-thumb .sq { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.he-thumb .sq { background-color: #efeeeb; }
+.he-thumb[aria-pressed="true"] { outline: 3px solid var(--line); }
+.he-thumb.active { outline: 3px solid var(--ink); }
+.he-num { position: absolute; left: 6px; top: 6px; background: var(--line); color: var(--white); font-size: .6rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; }
+.he-thumb.active .he-num { background: var(--ink); }
+.he-none, .he-empty { color: var(--ink-soft); font-size: .9rem; margin-top: 8px; }
+.he-side-body { display: grid; gap: 10px; align-content: start; }
+.he-frame { position: relative; overflow: hidden; background: #2b2a28; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.he-frame:active { cursor: grabbing; }
+.he-frame:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
+.he-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.he-frame img:not([src]) { visibility: hidden; }
+.he-frame.wide { aspect-ratio: var(--he-ar, 2.25); }
+.he-frame.phone { aspect-ratio: 3 / 4; }
+.he-cap { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); margin-top: -4px; }
+.he-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; align-items: start; margin-top: 6px; }
+.he-controls { display: grid; gap: 12px; align-content: start; }
+.he-controls input[type="range"] { width: 100%; accent-color: var(--line); }
+.he-controls .btn { padding: 10px 14px; }
+
 /* Crop editor (replaces the photo grid while cropping) */
 .pk-crop { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; border-right: 1px solid var(--rule); }
 .cz-tools { align-items: center; }
@@ -458,7 +495,7 @@ body.editing .ph-label { display: none; }
 @media (max-width: 1000px) {
   .tile-grid { --cols: 2; }
   .bar { height: 68px; }
-  .logo-name { font-size: 1.5rem; }
+  .logo-name { font-size: 1.95rem; }
   .menu-btn { display: inline-block; }
   .nav {
     display: none; position: absolute; top: 100%; left: 0; right: 0;
@@ -485,6 +522,11 @@ body.editing .ph-label { display: none; }
   .pk-browse { border-right: 0; border-bottom: 1px solid var(--rule); }
   .pk-side { max-height: 46vh; }
   .pk-preview .frame { max-height: 160px; }
+  .hero-ed .pk-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .hero-ed .he-shows { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .hero-ed .pk-side { max-height: 50vh; }
+  .hero-ed .he-frame.wide { max-height: 22vh; aspect-ratio: auto; height: 22vh; }
+  .he-head-btns .btn, .he-head-btns .lb-btn { padding: 9px 12px; }
 }
 @media (max-width: 560px) {
   .tile-grid { --cols: 1; }
@@ -506,17 +548,17 @@ body.editing .ph-label { display: none; }
   html { scroll-behavior: auto; }
 }
 @media print {
-  @page { size: letter; margin: .45in .5in; }
+  @page { size: letter; margin: .4in .5in; }
   body { background: #fff; font-size: 10.5px; }
   body::before, .site-header, .footer, .resume-top, .lightbox, .picker, .edit-bar, .view:not(#view-resume) { display: none !important; }
   #view-resume { display: block !important; }
   .resume-page { padding: 0; }
-  .sheet { border: 0; box-shadow: none; padding: 0; max-width: none; gap: 14px; }
+  .sheet { border: 0; box-shadow: none; padding: 0; max-width: none; gap: 11px; }
   .sheet-head { padding-bottom: 12px; }
   .sheet-head h2 { font-size: 30px; }
   .r-table { min-width: 0; font-size: 10px; }
   .r-table .r-show { font-size: 12.5px; }
-  .r-table td { padding-block: 3.5px; }
+  .r-table td { padding-block: 2.5px; }
   .r-sec h3 { padding-bottom: 5px; }
   .r-skills { padding-top: 6px; gap: 10px 24px; }
   .r-skills dd, .r-note, .r-edu, .sheet-contact { font-size: 10.5px; }
@@ -744,6 +786,45 @@ body.editing .ph-label { display: none; }
   </div>
 </div>
 
+<!-- Slideshow editor: opens from Edit slideshow on the home page -->
+<div class="picker hero-ed" id="hero-ed" role="dialog" aria-modal="true" aria-labelledby="he-title" hidden>
+  <div class="pk-panel">
+    <header class="pk-head">
+      <div>
+        <p class="label">Home page</p>
+        <h2 id="he-title">Slideshow</h2>
+      </div>
+      <div class="he-head-btns">
+        <button class="lb-btn" type="button" id="he-cancel">Cancel</button>
+        <button class="btn solid" type="button" id="he-save">Save</button>
+      </div>
+    </header>
+    <div class="pk-body">
+      <div class="he-shows" id="he-shows"></div>
+      <aside class="pk-side he-side">
+        <p class="he-empty" id="he-empty">Click a photo on the left to put it in the slideshow and frame it. Numbered photos are already in, in that order.</p>
+        <div id="he-side-body" class="he-side-body" hidden>
+          <p class="label" id="he-which"></p>
+          <div class="he-frame wide" id="he-wide" tabindex="0" aria-label="Computer preview. Drag or use the arrow keys to move the photo."><img alt=""></div>
+          <p class="he-cap">On a computer</p>
+          <div class="he-row">
+            <div>
+              <div class="he-frame phone" tabindex="0" aria-label="Phone preview. Drag or use the arrow keys to move the photo."><img alt=""></div>
+              <p class="he-cap">On a phone</p>
+            </div>
+            <div class="he-controls">
+              <div class="pk-field"><label for="he-zoom">Zoom</label><input id="he-zoom" type="range" min="1" max="3" step="0.01" value="1"></div>
+              <p class="pk-file">Drag either preview to choose what stays in view. Both previews move together.</p>
+              <button class="btn" type="button" id="he-center">Reset framing</button>
+              <button class="btn" type="button" id="he-remove">Remove from slideshow</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
 <!-- Photo picker: opens from any Add photo / Change photo button -->
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pk-title" hidden>
   <div class="pk-panel">
@@ -869,7 +950,7 @@ const PRODUCTION = [
   {
     id: "merrins-fall-concert", summary: "SUNY Fredonia’s annual fall dance concert.", title: "Merrins Fall Chamber Concert", kind: "stage", meta: "Scenic Artisan",
     details: [["Role", "Scenic Artisan"], ["Choreographer", ""], ["Co-Scenic Artist", "Ev Anzalone"], ["Company", "SUNY Fredonia School of Theatre and Dance"], ["Location", "Fredonia, NY"], ["Year", "2025"]],
-    editable: ["Choreographer", "Director", "Year"],
+    editable: ["Choreographer", "Year"],
     blurb: "As a scenic artisan, I worked with the choreographer to understand the desired look, then made mock-ups until we found exactly what we were looking for. From there, Ev Anzalone and I meticulously painted the flat.",
     colors: ["#8f7fd6", "#f2d4a2", "#1d1a2b"],
     captions: ["Finished flat on stage", "Mock-up", "Painting the flat", "Detail", "Production photo", "Production photo"],
@@ -881,6 +962,7 @@ const PRODUCTION = [
     blurb: "As wig/wardrobe maintenance I helped execute the wig designs, then maintained them throughout the run of the show. I crafted and installed cat ears on many of the wigs. I additionally assisted the hair & makeup designer, Jen Dow, on designing the makeup plots. I then digitally rendered each member of the cast their personalized plot.",
     colors: ["#5a4a8a", "#a9c4e6", "#1f2430"],
     captions: ["Wigs with cat ears", "Makeup plot rendering", "Makeup plot rendering", "Wig detail", "Production photo", "Production photo"],
+    editable: ["Hair Designer", "Makeup Co-Designer", "Director", "Year"],
     folder: "Summer Stock"
   },
   {
@@ -888,6 +970,7 @@ const PRODUCTION = [
     details: [["Role", "Hair & Makeup Wardrobe Maintenance"], ["Company", "Wagon Wheel Center for the Arts"], ["Location", "Warsaw, IN"]],
     blurb: "As wig/wardrobe maintenance I helped execute the wig designs, then maintained them throughout the run of the show. As wardrobe I assisted in quick changes and laundry nightly.",
     colors: ["#e8a598", "#f3e3c3", "#4f6a78"],
+    editable: ["Hair & Makeup Designer", "Director", "Year"],
     folder: "Summer Stock"
   },
   {
@@ -895,6 +978,7 @@ const PRODUCTION = [
     details: [["Role", "Hair & Makeup Wardrobe Maintenance"], ["Company", "Wagon Wheel Center for the Arts"], ["Location", "Warsaw, IN"]],
     blurb: "As wig/wardrobe maintenance I helped execute the wig designs, then maintained them throughout the run of the show. As wardrobe I assisted in quick changes and laundry nightly.",
     colors: ["#c8473d", "#eef2f7", "#22345a"],
+    editable: ["Hair & Makeup Designer", "Director", "Year"],
     folder: "Summer Stock"
   }
 ];
@@ -955,6 +1039,22 @@ const SCHOOL = [
     colors: ["#3f9a87", "#8f7fd6", "#c18a2e"],
     captions: ["Rendering · mixed media", "Rendering · mixed media", "Color study", "Composition study", "Rendering · mixed media", "Final project"],
     folder: "Class Work / Rendering II"
+  },
+  {
+    id: "scene-painting", title: "Scene Painting I", kind: "paint", meta: "Fall 2026",
+    details: [["Course", "Scene Painting I"], ["Term", "Fall 2026"], ["Instructor", "Czerton Lim"], ["Media", ""]],
+    blurb: "Color theory, preparing painting surfaces, and the basic painting techniques used in the theatre.",
+    colors: ["#5f8a7a", "#e9dcc0", "#8a5a3a"],
+    captions: ["Scenic painting", "Paint samples", "Texture study", "Scenic painting", "In the paint shop", "Final project"],
+    folder: "More Website Photos / Scene Painting"
+  },
+  {
+    id: "patterning-draping", title: "Patterning & Draping", kind: "paint", meta: "Fall 2026",
+    details: [["Course", "Patterning & Draping"], ["Term", "Fall 2026"], ["Instructor", "Jessica Lustig"], ["Media", ""]],
+    blurb: "Pattern techniques used by the costume cutter, with an emphasis on slopers, methodology, and interpreting costume sketches.",
+    colors: ["#b8866b", "#efe3d3", "#4a3a44"],
+    captions: ["Draping on the form", "Pattern", "Sloper", "Mock-up", "Fitting", "Final project"],
+    folder: "Class Work"
   }
 ];
 
@@ -998,7 +1098,11 @@ function editableKeys(it) { return it.editable || (it.group === "production" ? [
 function detailsOf(it) {
   const over = (typeof STATE !== "undefined" && STATE.details && STATE.details[it.id]) || {};
   const rows = it.details.map(([k, v]) => [k, over[k] !== undefined ? over[k] : v]);
-  editableKeys(it).forEach(k => { if (!rows.some(r => r[0] === k)) rows.splice(k === "Director" ? 1 : rows.length, 0, [k, over[k] || ""]); });
+  editableKeys(it).forEach(k => {
+    if (rows.some(r => r[0] === k)) return;
+    const at = k === "Year" ? rows.length : k === "Director" ? 1 : rows.findIndex(r => ["Company", "Co-Scenic Artist", "Location", "Year"].includes(r[0]));
+    rows.splice(at < 0 ? rows.length : at, 0, [k, over[k] || ""]);
+  });
   return rows;
 }
 const filled = it => detailsOf(it).filter(([, v]) => v);
@@ -1173,23 +1277,46 @@ function renderHome() {
 
 const hero = document.getElementById("hero");
 let slides = [], slideEls = [], cur = 0, paused = false;
+/* The slideshow shows production photos only. STATE.hero[showId] lists the chosen photos of each show
+   ({ ref, x, y, z }: which photo, the point kept in view in %, and zoom). A show not saved yet uses its first photo. */
+const DEFAULT_FRAME = { x: 50, y: 50, z: 1 };
+const photoKey = p => p ? (p.crop ? p.crop.full : (p.img || p.src || "")) : "";
+function heroPicks(it) {
+  const photos = photosOf(it).filter(hasImg);
+  const saved = STATE.hero && STATE.hero[it.id];
+  if (!Array.isArray(saved)) return photos.length ? [{ ref: photoKey(photos[0]), ...DEFAULT_FRAME }] : [];
+  return saved.filter(f => photos.some(p => photoKey(p) === f.ref));
+}
+function heroSlides() {
+  const out = [];
+  PRODUCTION.forEach(it => heroPicks(it).forEach(f => out.push({ it, photo: photosOf(it).find(p => photoKey(p) === f.ref), frame: f })));
+  return out.length ? out : PRODUCTION.map(it => ({ it, photo: photosOf(it)[0] || {}, frame: DEFAULT_FRAME }));
+}
+function frameStyle(f) {
+  const x = f && f.x != null ? f.x : 50, y = f && f.y != null ? f.y : 50, z = (f && f.z) || 1;
+  return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;scale:${z}`;
+}
 function renderHero() {
-  slides = ALL.map(it => ({ it, photo: photosOf(it)[0] || {} }));
+  slides = heroSlides();
   hero.innerHTML =
     slides.map((s, i) => {
+      const alt = esc(s.photo.caption || s.it.title), st = frameStyle(s.frame);
       const inner = hasImg(s.photo)
         ? (!s.photo.crop && s.photo.img && LIB[s.photo.img]
-            ? `<div class="frame" style="--ar:auto"><img data-hero="${s.photo.img}" alt="${esc(s.photo.caption || s.it.title)}"></div>`
-            : `<div class="frame" style="--ar:auto"><img data-src="${esc(imgUrl(s.photo, "full"))}" alt="${esc(s.photo.caption || s.it.title)}"></div>`)
+            ? `<div class="frame" style="--ar:auto"><img data-hero="${s.photo.img}" alt="${alt}" style="${st}"></div>`
+            : `<div class="frame" style="--ar:auto"><img data-src="${esc(imgUrl(s.photo, "full"))}" alt="${alt}" style="${st}"></div>`)
         : media(s.it, s.photo, i, "auto");
       return `<div class="slide" aria-hidden="true">${inner}</div>`;
     }).join("") +
     `<span class="hero-count" id="hero-count"></span>
      <a class="hero-tag" id="hero-tag" href="#home"></a>
-     <div class="hero-ctrl"><button class="prev" type="button" aria-label="Previous image"><span class="chev"></span></button><button class="next" type="button" aria-label="Next image"><span class="chev"></span></button></div>`;
+     <div class="hero-ctrl"><button class="prev" type="button" aria-label="Previous image"><span class="chev"></span></button><button class="next" type="button" aria-label="Next image"><span class="chev"></span></button></div>` +
+    (editOn ? `<button class="hero-edit" type="button" id="hero-edit">Edit slideshow</button>` : "");
   slideEls = [...hero.querySelectorAll(".slide")];
   hero.querySelector(".prev").addEventListener("click", () => show(cur - 1));
   hero.querySelector(".next").addEventListener("click", () => show(cur + 1));
+  const edit = document.getElementById("hero-edit");
+  if (edit) edit.addEventListener("click", () => openHeroEd(edit));
   show(cur);
 }
 function loadSlide(i) {
@@ -1642,6 +1769,120 @@ document.addEventListener("click", e => {
   openPicker(b.dataset.slot, b);
 }, true);
 
+/* ---------- Slideshow editor ---------- */
+const heroEd = document.getElementById("hero-ed");
+const heZoom = document.getElementById("he-zoom");
+let he = { draft: null, show: null, i: -1, returnTo: null };
+const curPick = () => (he.show && he.draft[he.show][he.i]) || null;
+function heThumb(p) {
+  if (p.img && LIB[p.img] && !p.crop) return `<span class="sq" style="${fitStyle(LIB[p.img])}"></span>`;
+  return `<img src="${esc(imgUrl(p, "thumb"))}" alt="">`;
+}
+function openHeroEd(from) {
+  he.draft = {};
+  PRODUCTION.forEach(it => he.draft[it.id] = clone(heroPicks(it)));
+  he.returnTo = from;
+  const first = PRODUCTION.find(it => he.draft[it.id].length);
+  he.show = first ? first.id : null; he.i = first ? 0 : -1;
+  const ar = hero.clientWidth / Math.max(hero.clientHeight, 1);
+  heroEd.style.setProperty("--he-ar", String(Math.min(3, Math.max(1.4, ar || 2.25))));
+  drawHeroShows(); drawHeroFrame();
+  heroEd.hidden = false; document.body.classList.add("lb-open");
+  document.getElementById("he-cancel").focus();
+}
+function closeHeroEd() {
+  if (heroEd.hidden) return;
+  heroEd.hidden = true; document.body.classList.remove("lb-open");
+  if (he.returnTo && document.contains(he.returnTo)) he.returnTo.focus();
+  else { const b = document.getElementById("hero-edit"); if (b) b.focus(); }
+}
+function drawHeroShows() {
+  document.getElementById("he-shows").innerHTML = PRODUCTION.map(it => {
+    const photos = photosOf(it).filter(hasImg), picks = he.draft[it.id];
+    const body = photos.length
+      ? `<div class="he-thumbs">${photos.map(p => {
+          const k = photoKey(p), n = picks.findIndex(f => f.ref === k), active = he.show === it.id && n >= 0 && n === he.i;
+          return `<button type="button" class="he-thumb${active ? " active" : ""}" data-show="${it.id}" data-ref="${esc(k)}" aria-pressed="${n >= 0}" title="${esc(p.caption || it.title)}">${heThumb(p)}${n >= 0 ? `<span class="he-num">${active ? "Framing · " : ""}${n + 1}</span>` : ""}</button>`;
+        }).join("")}</div>`
+      : `<p class="he-none">No photos on this show yet.</p>`;
+    return `<section class="he-show"><h3>${esc(it.title)}<small>${picks.length ? `${picks.length} in slideshow` : "Not in slideshow"}</small></h3>${body}</section>`;
+  }).join("");
+}
+function applyFrame() {
+  const f = curPick();
+  if (f) heroEd.querySelectorAll(".he-frame img").forEach(im => im.setAttribute("style", frameStyle(f)));
+}
+function drawHeroFrame() {
+  const f = curPick();
+  document.getElementById("he-side-body").hidden = !f;
+  document.getElementById("he-empty").hidden = !!f;
+  if (!f) return;
+  const it = byId(he.show), p = photosOf(it).find(x => photoKey(x) === f.ref);
+  document.getElementById("he-which").textContent = `${it.title} · slide ${he.i + 1} of ${he.draft[he.show].length}`;
+  heZoom.value = f.z || 1;
+  const imgs = heroEd.querySelectorAll(".he-frame img");
+  const set = src => imgs.forEach(im => { if (im.getAttribute("src") !== src) im.src = src; });
+  if (heroEd.dataset.ref !== f.ref) { imgs.forEach(im => im.removeAttribute("src")); heroEd.dataset.ref = f.ref; }
+  if (p.img && LIB[p.img] && !p.crop) photoUrl(p.img).then(u => { if (curPick() === f) set(u); }).catch(() => {});
+  else set(imgUrl(p, "full"));
+  applyFrame();
+}
+document.getElementById("he-shows").addEventListener("click", e => {
+  const b = e.target.closest(".he-thumb");
+  if (!b) return;
+  const picks = he.draft[b.dataset.show];
+  let n = picks.findIndex(f => f.ref === b.dataset.ref);
+  if (n < 0) { picks.push({ ref: b.dataset.ref, ...DEFAULT_FRAME }); n = picks.length - 1; }
+  he.show = b.dataset.show; he.i = n;
+  drawHeroShows(); drawHeroFrame();
+});
+heZoom.addEventListener("input", () => { const f = curPick(); if (f) { f.z = +heZoom.value; applyFrame(); } });
+document.getElementById("he-center").addEventListener("click", () => { const f = curPick(); if (f) { Object.assign(f, DEFAULT_FRAME); heZoom.value = 1; applyFrame(); } });
+document.getElementById("he-remove").addEventListener("click", () => {
+  const picks = he.show && he.draft[he.show];
+  if (!picks || he.i < 0) return;
+  picks.splice(he.i, 1);
+  he.i = Math.min(he.i, picks.length - 1);
+  if (he.i < 0) he.show = null;
+  drawHeroShows(); drawHeroFrame();
+});
+/* Dragging a preview moves the photo under the frame; the saved point is what stays in view */
+let heDrag = null;
+heroEd.addEventListener("pointerdown", e => {
+  const fr = e.target.closest(".he-frame"), f = curPick();
+  if (!fr || !f) return;
+  const im = fr.querySelector("img"), fw = fr.clientWidth, fh = fr.clientHeight;
+  const iw = im.naturalWidth || fw, ih = im.naturalHeight || fh, s = Math.max(fw / iw, fh / ih) * (f.z || 1);
+  heDrag = { id: e.pointerId, fr, x0: e.clientX, y0: e.clientY, fx: f.x, fy: f.y, mx: Math.max(iw * s - fw, 40), my: Math.max(ih * s - fh, 40) };
+  fr.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+heroEd.addEventListener("pointermove", e => {
+  const f = curPick();
+  if (!heDrag || e.pointerId !== heDrag.id || !f) return;
+  f.x = Math.round(clamp(heDrag.fx - (e.clientX - heDrag.x0) / heDrag.mx * 100, 0, 100) * 10) / 10;
+  f.y = Math.round(clamp(heDrag.fy - (e.clientY - heDrag.y0) / heDrag.my * 100, 0, 100) * 10) / 10;
+  applyFrame();
+});
+const endHeDrag = e => { if (heDrag && e.pointerId === heDrag.id) heDrag = null; };
+heroEd.addEventListener("pointerup", endHeDrag);
+heroEd.addEventListener("pointercancel", endHeDrag);
+heroEd.addEventListener("keydown", e => {
+  const f = curPick(), d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+  if (!f || !d || !e.target.closest(".he-frame")) return;
+  e.preventDefault();
+  f.x = clamp(f.x + d[0], 0, 100); f.y = clamp(f.y + d[1], 0, 100);
+  applyFrame();
+});
+document.getElementById("he-cancel").addEventListener("click", closeHeroEd);
+heroEd.addEventListener("click", e => { if (e.target === heroEd) closeHeroEd(); });
+document.getElementById("he-save").addEventListener("click", () => {
+  STATE.hero = he.draft;
+  closeHeroEd();
+  renderHero();
+  persist();
+});
+
 /* Drag one photo onto another (same page) to swap their places */
 function sameList(a, b) {
   const [ka, ia] = a.split(":"), [kb, ib] = b.split(":");
@@ -1755,6 +1996,7 @@ fetch("photos.json", { cache: "no-store" })
 /* ---------- Keyboard ---------- */
 document.addEventListener("keydown", e => {
   if (!picker.hidden) { if (e.key === "Escape") { if (pk.cropping) closeCrop(); else closePicker(); } return; }
+  if (!heroEd.hidden) { if (e.key === "Escape") closeHeroEd(); return; }
   if (!lb.hidden) {
     if (e.key === "Escape") closeLb();
     if (e.key === "ArrowLeft") stepLb(-1);
