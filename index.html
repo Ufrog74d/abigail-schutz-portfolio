@@ -879,6 +879,8 @@ body.editing .ph-label { display: none; }
         <div class="pk-preview" id="pk-preview"></div>
         <p class="pk-file" id="pk-file"></p>
         <div class="pk-crop-row" id="pk-crop-row">
+          <button class="btn" type="button" id="pk-rot-l">Rotate left</button>
+          <button class="btn" type="button" id="pk-rot-r">Rotate right</button>
           <button class="btn" type="button" id="pk-crop-btn">Crop photo</button>
           <button class="btn" type="button" id="pk-uncrop">Undo crop</button>
         </div>
@@ -1480,7 +1482,7 @@ const picker = document.getElementById("picker");
 const pkGrid = document.getElementById("pk-grid");
 const pkFolder = document.getElementById("pk-folder");
 const pkSearch = document.getElementById("pk-search");
-let pk = { key: null, sel: null, cur: {}, info: null, returnTo: null, rect: null, ratio: null, cropping: false };
+let pk = { key: null, sel: null, cur: {}, info: null, returnTo: null, rect: null, rot: 0, ratio: null, cropping: false };
 const lastFolder = {};
 
 function getSlot(key) {
@@ -1552,16 +1554,19 @@ function drawPreview() {
   const prev = document.getElementById("pk-preview");
   if (!x) {
     prev.innerHTML = `<div class="pk-none">No photo chosen yet. Pick one from the folder on the left.</div>`;
-  } else if (pk.rect && !isFull(pk.rect)) {
-    /* Show just the cropped area of the thumbnail */
-    const r = pk.rect, a = (r.w * x.w) / (r.h * x.h);
+  } else if (pk.rot || (pk.rect && !isFull(pk.rect))) {
+    /* Show the photo turned, and just its cropped area */
+    const r = pk.rect || FULL(), { W, H } = natural(), a = (r.w * W) / (r.h * H);
     const style = `inset:auto;left:${-r.x / r.w * 100}%;top:${-r.y / r.h * 100}%;width:${100 / r.w}%;height:${100 / r.h}%;object-fit:fill;max-width:none`;
-    prev.innerHTML = `<div class="frame" style="--ar:${a};width:min(100%, ${Math.round(300 * a)}px);margin:0 auto"><img data-photo="${x.id}" alt="" style="${style}"></div>`;
+    prev.innerHTML = `<div class="frame" style="--ar:${a};width:min(100%, ${Math.round(300 * a)}px);margin:0 auto"><img id="pk-prev-img" alt="" style="${style}"></div>`;
+    const want = x.id, rot = pk.rot;
+    displayUrl(want, rot).then(u => { const im = document.getElementById("pk-prev-img"); if (im && pk.sel === want && pk.rot === rot) im.src = u; }).catch(() => {});
   } else {
     prev.innerHTML = media({}, { img: x.id }, 0, realAr({ img: x.id }), { size: "thumb", label: false });
   }
   const cropped = x && pk.rect && !isFull(pk.rect);
-  document.getElementById("pk-file").innerHTML = x ? `${esc(x.folder + " / " + x.name)}${cropped ? ` · <span class="pk-cropped">Cropped</span>` : ""}` : "";
+  const tags = [pk.rot ? "Rotated" : "", cropped ? "Cropped" : ""].filter(Boolean).join(" · ");
+  document.getElementById("pk-file").innerHTML = x ? `${esc(x.folder + " / " + x.name)}${tags ? ` · <span class="pk-cropped">${tags}</span>` : ""}` : "";
   document.getElementById("pk-crop-row").hidden = !x;
   document.getElementById("pk-crop-btn").textContent = cropped ? "Adjust crop" : "Crop photo";
   document.getElementById("pk-uncrop").hidden = !cropped;
@@ -1579,7 +1584,37 @@ const FULL = () => ({ x: 0, y: 0, w: 1, h: 1 });
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function isFull(r) { return r.x < .002 && r.y < .002 && r.w > .996 && r.h > .996; }
 function sameRect(a, b) { return a && b && ["x", "y", "w", "h"].every(k => Math.abs(a[k] - b[k]) < .001); }
-function natural() { const x = LIB[pk.sel]; return { W: x.w, H: x.h }; }
+function natural() { const x = LIB[pk.sel], side = pk.rot % 180 !== 0; return { W: side ? x.h : x.w, H: side ? x.w : x.h }; }
+/* A photo turned by rot degrees clockwise (0, 90, 180, 270), as a local image URL for the picker's previews */
+const rotUrls = {};
+function rotateCanvas(img, sx, sy, sw, sh, rot, max) {
+  const s = Math.min(1, max / Math.max(sw, sh)), w = Math.round(sw * s), h = Math.round(sh * s);
+  const side = rot % 180 !== 0, c = document.createElement("canvas");
+  c.width = side ? h : w; c.height = side ? w : h;
+  const g = c.getContext("2d");
+  g.translate(c.width / 2, c.height / 2); g.rotate(rot * Math.PI / 180);
+  g.drawImage(img, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+  return c;
+}
+function displayUrl(id, rot) {
+  if (!rot) return photoUrl(id);
+  const key = id + "@" + rot;
+  if (!rotUrls[key]) {
+    rotUrls[key] = photoSource(id).then(src => new Promise((res, rej) =>
+      rotateCanvas(src.img, src.sx, src.sy, src.sw, src.sh, rot, 1600).toBlob(b => b ? res(URL.createObjectURL(b)) : rej(new Error("rotate")), "image/jpeg", .9)
+    )).catch(err => { delete rotUrls[key]; throw err; });
+  }
+  return rotUrls[key];
+}
+/* Turning the photo turns the crop box with it */
+function rotatePick(dir) {
+  if (!pk.sel) return;
+  const r = pk.rect;
+  if (r) pk.rect = dir > 0 ? { x: 1 - r.y - r.h, y: r.x, w: r.h, h: r.w } : { x: r.y, y: 1 - r.x - r.w, w: r.h, h: r.w };
+  pk.rot = (pk.rot + (dir > 0 ? 90 : 270)) % 360;
+  if (pk.cropping) { pk.ratio = null; pk.ratioKey = null; drawRatios(); loadCropImg(); drawBox(); }
+  drawPreview();
+}
 /* the crop shape as a ratio of fractions of the image (fraction width / fraction height) */
 function fracRatio() { const { W, H } = natural(); return pk.ratio ? pk.ratio * H / W : null; }
 
@@ -1609,14 +1644,18 @@ function openCrop() {
   pk.ratio = null; pk.ratioKey = null;
   document.querySelector(".pk-browse").hidden = true;
   document.getElementById("pk-crop").hidden = false;
-  czImg.style.width = czImg.style.height = "0px";
-  czImg.onload = () => requestAnimationFrame(fitImg);
-  czImg.removeAttribute("src");
-  const want = pk.sel;
-  photoUrl(want).then(u => { if (pk.cropping && pk.sel === want) czImg.src = u; }).catch(() => {});
+  loadCropImg();
   drawRatios(); drawBox();
   requestAnimationFrame(fitImg);
   czBox.focus();
+}
+function loadCropImg() {
+  czImg.style.width = czImg.style.height = "0px";
+  czImg.onload = () => requestAnimationFrame(fitImg);
+  czImg.removeAttribute("src");
+  const want = pk.sel, rot = pk.rot;
+  displayUrl(want, rot).then(u => { if (pk.cropping && pk.sel === want && pk.rot === rot) czImg.src = u; }).catch(() => {});
+  requestAnimationFrame(fitImg);
 }
 function closeCrop() {
   if (!pk.cropping) return;
@@ -1683,6 +1722,8 @@ czBox.addEventListener("keydown", e => {
 document.getElementById("cz-reset").addEventListener("click", () => { pk.rect = FULL(); pk.ratio = null; pk.ratioKey = null; drawRatios(); drawBox(); drawPreview(); });
 document.getElementById("cz-done").addEventListener("click", closeCrop);
 document.getElementById("pk-crop-btn").addEventListener("click", openCrop);
+document.getElementById("pk-rot-l").addEventListener("click", () => rotatePick(-1));
+document.getElementById("pk-rot-r").addEventListener("click", () => rotatePick(1));
 document.getElementById("pk-uncrop").addEventListener("click", () => { pk.rect = null; drawPreview(); });
 window.addEventListener("resize", () => { if (pk.cropping) fitImg(); });
 
@@ -1690,19 +1731,22 @@ window.addEventListener("resize", () => { if (pk.cropping) fitImg(); });
 function loadImage(src) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
 }
-async function makeCrop(id, r) {
+async function makeCrop(id, r, rot = 0) {
   const src = await photoSource(id);
-  const im = src.img, W = src.sw, H = src.sh;
+  const turned = rot ? rotateCanvas(src.img, src.sx, src.sy, src.sw, src.sh, rot, 4000) : null;
+  const im = turned || src.img, W = turned ? turned.width : src.sw, H = turned ? turned.height : src.sh;
+  const ox = turned ? 0 : src.sx, oy = turned ? 0 : src.sy;
   const sx = Math.round(r.x * W), sy = Math.round(r.y * H), sw = Math.max(1, Math.round(r.w * W)), sh = Math.max(1, Math.round(r.h * H));
   const render = max => new Promise((res, rej) => {
     const s = Math.min(1, max / Math.max(sw, sh));
     const c = document.createElement("canvas");
     c.width = Math.round(sw * s); c.height = Math.round(sh * s);
-    c.getContext("2d").drawImage(im, src.sx + sx, src.sy + sy, sw, sh, 0, 0, c.width, c.height);
+    c.getContext("2d").drawImage(im, ox + sx, oy + sy, sw, sh, 0, 0, c.width, c.height);
     c.toBlob(b => b ? res(b) : rej(new Error("crop failed")), "image/jpeg", .86);
   });
   const fullBlob = await render(1800);
   const crop = { full: `photos/crops/${id}-${Date.now().toString(36)}.jpg`, w: sw, h: sh, rect: { ...r } };
+  if (rot) crop.rot = rot;
   pendingFiles[crop.full] = fullBlob;
   blobUrls[crop.full] = URL.createObjectURL(fullBlob);
   return crop;
@@ -1711,6 +1755,7 @@ function openPicker(key, from) {
   pk.key = key; pk.cur = clone(getSlot(key)); pk.sel = pk.cur.img || null; pk.info = slotInfo(key); pk.returnTo = from;
   if (key.startsWith("personal:") && pk.cur.description === undefined) pk.cur.description = pk.cur.medium || "";
   pk.rect = pk.cur.crop && pk.cur.crop.rect ? { ...pk.cur.crop.rect } : null;
+  pk.rot = (pk.cur.crop && pk.cur.crop.rot) || 0;
   pk.cropping = false;
   document.getElementById("pk-crop").hidden = true;
   document.querySelector(".pk-browse").hidden = false;
@@ -1749,7 +1794,7 @@ pkSearch.addEventListener("input", drawGrid);
 pkGrid.addEventListener("click", e => {
   const b = e.target.closest(".pk-item");
   if (!b) return;
-  if (b.dataset.img !== pk.sel) pk.rect = null;
+  if (b.dataset.img !== pk.sel) { pk.rect = null; pk.rot = 0; }
   pk.sel = b.dataset.img;
   drawGrid(); drawPreview();
 });
@@ -1763,14 +1808,15 @@ pkSave.addEventListener("click", async () => {
   delete value.src;
   if (!pk.sel) { delete value.img; delete value.crop; commit(value); return; }
   value.img = pk.sel;
-  if (pk.rect && !isFull(pk.rect)) {
-    const unchanged = pk.cur.crop && pk.cur.img === pk.sel && sameRect(pk.cur.crop.rect, pk.rect);
+  if (pk.rot || (pk.rect && !isFull(pk.rect))) {
+    const rect = pk.rect || FULL();
+    const unchanged = pk.cur.crop && pk.cur.img === pk.sel && sameRect(pk.cur.crop.rect || FULL(), rect) && (pk.cur.crop.rot || 0) === pk.rot;
     if (!unchanged) {
-      pkSave.disabled = true; pkSave.textContent = "Cropping…";
-      try { value.crop = await makeCrop(pk.sel, pk.rect); }
+      pkSave.disabled = true; pkSave.textContent = pk.rect && !isFull(pk.rect) ? "Cropping…" : "Rotating…";
+      try { value.crop = await makeCrop(pk.sel, rect, pk.rot); }
       catch (e) {
         pkSave.disabled = false; pkSave.textContent = "Save";
-        document.getElementById("pk-file").textContent = "Couldn’t crop this photo. Try again, or save it uncropped.";
+        document.getElementById("pk-file").textContent = "Couldn’t crop or rotate this photo. Try again, or save it as it is.";
         return;
       }
       pkSave.disabled = false; pkSave.textContent = "Save";
