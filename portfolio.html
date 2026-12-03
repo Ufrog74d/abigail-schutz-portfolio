@@ -611,17 +611,17 @@ body.editing .ph-label { display: none; }
     </a>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="nav" id="site-nav" aria-label="Main">
+      <div class="dd" id="dd-prod">
+        <button class="nav-link" type="button" id="dd-prod-btn" aria-expanded="false" aria-controls="dd-prod-panel">Production work <span class="chev" aria-hidden="true"></span></button>
+        <div class="dd-panel wide" id="dd-prod-panel">
+          <div id="list-prod"></div>
+        </div>
+      </div>
       <div class="dd" id="dd-school">
         <button class="nav-link" type="button" id="dd-school-btn" aria-expanded="false" aria-controls="dd-school-panel">School work <span class="chev" aria-hidden="true"></span></button>
         <div class="dd-panel wide" id="dd-school-panel">
           <p class="dd-head label">Classes</p>
           <ul class="dd-list" id="list-school"></ul>
-        </div>
-      </div>
-      <div class="dd" id="dd-prod">
-        <button class="nav-link" type="button" id="dd-prod-btn" aria-expanded="false" aria-controls="dd-prod-panel">Production work <span class="chev" aria-hidden="true"></span></button>
-        <div class="dd-panel wide" id="dd-prod-panel">
-          <div id="list-prod"></div>
         </div>
       </div>
       <a class="nav-link" href="#personal-work">Personal work</a>
@@ -912,14 +912,6 @@ const PRODUCTION = [
     folder: "Cabaret / Production Photos"
   },
   {
-    id: "ruthless", summary: "An eight-year-old will stop at nothing to land the lead in her school play.", title: "Ruthless!", kind: "stage", meta: "Stitcher",
-    details: [["Role", "Stitcher"], ["Director", "Daniel Lendzian"], ["Costume Designer", "Jamie Mattheus"], ["Company", "SUNY Fredonia School of Theatre and Dance"], ["Location", "Fredonia, NY"], ["Year", "2026"]],
-    blurb: "As a stitcher, I worked on a wide range of projects in the costume shop as needed, including several costume crafts pieces.",
-    colors: ["#d6457a", "#f7c948", "#2b1d2e"],
-    captions: ["Production photo", "In the shop", "Costume crafts", "Detail", "Production photo", "Production photo"],
-    folder: "Ruthless!"
-  },
-  {
     id: "blithe-spirit", summary: "A séance goes awry, and a novelist’s late first wife returns as a ghost to haunt his second marriage.", title: "Blithe Spirit", kind: "stage", meta: "Wardrobe Crew",
     details: [["Role", "Wardrobe Crew"], ["Director", "Paul W. Mockovak"], ["Wardrobe Head", "Fletcher Dickmann"], ["Company", "SUNY Fredonia School of Theatre and Dance"], ["Location", "Fredonia, NY"], ["Year", "2026"]],
     blurb: "As a member of the wardrobe crew, I worked every tech rehearsal and performance, assisting with wig application, quick changes, SFX makeup, wig maintenance and laundry.",
@@ -989,7 +981,7 @@ const PRODUCTION = [
 
 /* Production work dropdown: each heading and the shows under it (by id, in this order) */
 const PRODUCTION_CATEGORIES = [
-  { title: "Hair & Makeup, Costumes, & Wardrobe", shows: ["cabaret", "ruthless", "blithe-spirit", "lightning-thief", "shakespeare-abridged", "cats", "carousel", "anything-goes"] },
+  { title: "Hair & Makeup, Costumes, & Wardrobe", shows: ["cabaret", "blithe-spirit", "lightning-thief", "shakespeare-abridged", "cats", "carousel", "anything-goes"] },
   { title: "Scenic & Props", shows: ["little-shop", "merrins-fall-concert"] }
 ];
 
@@ -1205,7 +1197,7 @@ function placeholder(look, i, label) {
   let svg = "";
   if (kind === "draft") svg = `<svg aria-hidden="true" viewBox="0 0 300 200"><use href="#${i % 2 ? "elev" : "plan"}"/></svg>`;
   if (kind === "paint") svg = `<svg aria-hidden="true" viewBox="0 0 200 300"><use href="#figure"/></svg>`;
-  return `<div class="ph ph-${kind}" style="--c1:${c1};--c2:${c2};--c3:${c3};--x:${XS[i % XS.length]}%">${svg}${label ? `<span class="ph-label">Add photo</span>` : ""}</div>`;
+  return `<div class="ph ph-${kind}" style="--c1:${c1};--c2:${c2};--c3:${c3};--x:${XS[i % XS.length]}%">${svg}${label && editOn ? `<span class="ph-label">Add photo</span>` : ""}</div>`;
 }
 function media(look, p, i, ar, opts = {}) {
   const { size = "full", label = true, sprite = false } = opts;
@@ -1361,7 +1353,7 @@ hero.addEventListener("focusout", () => paused = false);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (!reduceMotion) setInterval(() => {
   if (!paused && !document.hidden && !document.getElementById("view-home").hidden) show(cur + 1);
-}, 6000);
+}, 4000);
 
 /* ---------- Show / class page ---------- */
 let currentProject = null;
@@ -1370,7 +1362,7 @@ function renderProject(it) {
   currentProject = it;
   const group = GROUPS[it.group];
   const isProd = it.group === "production";
-  const photos = photosOf(it);
+  const photos = editOn ? photosOf(it) : photosOf(it).filter(hasImg);
   const list = isProd ? prodGroups().flatMap(g => g.items) : group.items, idx = list.indexOf(it);
   const prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
   const typed = editOn ? editableKeys(it) : [];
@@ -1400,13 +1392,13 @@ function renderProject(it) {
       </div>
       <dl class="title-block">${cells}<div class="tb-foot"><dd>${esc(it.title)}</dd><span class="tb-count">${photos.length} images</span></div></dl>
     </header>
-    <div class="lead wrap-wide">${fig(photos[0], 0)}</div>
+    <div class="lead wrap-wide">${photos.length ? fig(photos[0], 0) : ""}</div>
     <div class="masonry wrap-wide">${photos.slice(1).map((p, i) => fig(p, i + 1)).join("")}</div>
     ${addBtn}
     <nav class="pager wrap-wide" aria-label="More ${group.label.toLowerCase()}">
       ${pagerLink(prev, "prev", "Previous")}${pagerLink(next, "next", "Next")}
     </nav>`;
-  document.querySelectorAll("#view-project .zoom").forEach(b => b.addEventListener("click", () => openLb(it, photosOf(it), +b.dataset.i, b, true)));
+  document.querySelectorAll("#view-project .zoom").forEach(b => b.addEventListener("click", () => openLb(it, photos, +b.dataset.i, b, true)));
 }
 
 /* ---------- Personal work page ---------- */
