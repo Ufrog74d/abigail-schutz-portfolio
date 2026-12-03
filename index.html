@@ -8,7 +8,7 @@
 <meta name="description" content="Abigail Schutz — Theatrical Production & Design (BFA) at SUNY Fredonia, focusing on costume design and technology. Production work, school work, personal work and resume.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Pinyon+Script&family=Amatic+SC:wght@700&display=swap">
 <style>
 /* Layout: a white-walled gallery. Full-bleed photographs, a hairline menu top-right,
    captions set as small white tags, and project pages that carry a drafting-style title block. */
@@ -318,6 +318,46 @@ figure.drop-target .frame::after { content: "Drop to swap"; position: absolute; 
 }
 .sheet > * { min-width: 0; }
 .nowrap { white-space: nowrap; }
+/* Resume sheet: same look as the PDF (Palatino, pink italic name, Amatic SC tagline, double rules) */
+.sheet.rx { display: block; --pink: #f497bd; font-family: Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", serif; font-size: calc(min(880px, 100cqi) * .0155); line-height: 1.22; color: #000; padding: calc(min(880px, 100cqi) * .045); }
+.resume-page { container-type: inline-size; }
+.rx-head { position: relative; text-align: center; }
+.rx .rx-name { font-family: inherit; font-style: italic; font-weight: 600; color: var(--pink); font-size: 3.125em; line-height: 1; letter-spacing: .02em; }
+.rx-tag { font-family: "Amatic SC", cursive; font-weight: 700; font-size: 1.77em; line-height: 1.1; margin-top: .2em; }
+.rx-logo { position: absolute; right: 0; top: .3em; width: 3.5em; height: auto; }
+.rx-contact { display: flex; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; font-size: 1.04em; margin-top: .2em; text-align: left; }
+.rx-contact div:last-child { text-align: right; }
+.rx-rule { border-top: 3pt double #000; margin-top: .25em; }
+.rx-head + .rx-rule { margin-bottom: .4em; }
+.rx h3 { font-family: inherit; color: var(--pink); text-decoration: underline; text-underline-offset: 2px; font-size: 1.04em; font-weight: 700; letter-spacing: 0; text-transform: none; margin: .45em 0 .2em; padding: 0; border: 0; }
+.rx-scroll { overflow-x: auto; }
+.rx-exp { width: 100%; border-collapse: collapse; }
+.rx-exp td { vertical-align: top; padding: .11em 0; }
+.rx-exp .rx-role td { font-weight: 700; font-size: 1.04em; padding: .42em 0 .05em; }
+.rx-exp .rx-org { padding-left: 2.3em; width: 34%; padding-right: .6em; }
+.rx-exp .rx-show { font-style: italic; width: 36%; padding-right: .6em; }
+.rx-exp .rx-dir { width: 25%; white-space: nowrap; }
+.rx-exp .rx-yr { text-align: right; width: 5%; padding-right: .4em; }
+.rx-grid { display: grid; grid-template-columns: 34% 36% 30%; row-gap: .12em; padding-left: 2.3em; }
+.rx-two { display: grid; grid-template-columns: 1fr auto; gap: .12em 1em; padding-left: 2.3em; }
+.rx-two div:nth-child(even) { text-align: right; }
+.rx-note { text-align: center; font-family: "Times New Roman", Times, serif; font-size: .99em; margin-top: .4em; }
+@media (max-width: 700px) {
+  .sheet.rx { font-size: 10.5pt; padding: 20px; }
+  .rx .rx-name { font-size: 2.3em; padding: 0 1.4em; }
+  .rx-logo { width: 2.6em; top: 0; }
+  .rx-exp, .rx-exp tbody, .rx-exp tr, .rx-exp td { display: block; width: auto !important; }
+  .rx-exp tr:not(.rx-role) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: .3em 0 .3em 1.2em; }
+  .rx-exp td { padding: 0 !important; white-space: normal !important; }
+  .rx-exp .rx-show { grid-column: 1; grid-row: 1; }
+  .rx-exp .rx-yr { grid-column: 2; grid-row: 1; }
+  .rx-exp .rx-org, .rx-exp .rx-dir { grid-column: 1 / -1; }
+  .rx-exp .rx-role td { padding-top: .5em !important; }
+  .rx-grid { grid-template-columns: 1fr 1fr; padding-left: 1.2em; column-gap: 12px; }
+  .rx-two { grid-template-columns: minmax(0, 1fr); padding-left: 1.2em; }
+  .rx-two div:nth-child(even) { text-align: left; color: #444; margin-bottom: .3em; }
+}
+
 .sheet-head { display: grid; gap: 12px; padding-bottom: 18px; border-bottom: 1.5px solid var(--ink); }
 .sheet-head h2 { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; }
 .sheet-head .label { margin-top: 8px; }
@@ -340,14 +380,6 @@ figure.drop-target .frame::after { content: "Drop to swap"; position: absolute; 
 .r-skills dt { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); }
 .r-skills dd { margin: 4px 0 0; font-size: .92rem; }
 .r-note { font-size: .88rem; color: var(--ink-soft); padding-top: 8px; }
-.r-exp .r-group th { text-align: left; font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: 14px 0 4px; border-bottom: 1px solid var(--rule); }
-.r-exp tr:first-child th { padding-top: 6px; }
-.r-exp .r-co { width: 30%; }
-.r-exp .r-show { width: 36%; font-size: 1.02rem; }
-.r-list { list-style: none; margin: 0; padding: 10px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 28px; font-size: .92rem; }
-.r-refs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; padding-top: 10px; font-size: .88rem; color: var(--ink-soft); line-height: 1.5; }
-.r-refs b { display: block; color: var(--ink); font-weight: 500; }
-.r-refs a { color: inherit; overflow-wrap: anywhere; }
 
 /* ---------- Lightbox ---------- */
 .lightbox {
@@ -560,16 +592,7 @@ body.editing .ph-label { display: none; }
   .hero-tag { font-size: .64rem; padding-block: 12px; max-width: 100%; }
   .lb-bottom { flex-wrap: wrap; }
   .resume-actions { justify-items: start; }
-  .r-skills, .r-refs { grid-template-columns: minmax(0, 1fr); }
-  .r-exp { min-width: 0; }
-  .r-exp, .r-exp tbody, .r-exp tr, .r-exp th, .r-exp td { display: block; width: auto !important; }
-  .r-exp tr:not(.r-group) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
-  .r-exp tr:not(.r-group):last-child { border-bottom: 0; }
-  .r-exp td { padding: 0; border: 0; }
-  .r-exp .r-show { grid-column: 1; grid-row: 1; }
-  .r-exp .r-end { grid-column: 2; grid-row: 1; }
-  .r-exp .r-co, .r-exp td.r-soft:not(.r-co) { grid-column: 1 / -1; font-size: .86rem; }
-  .r-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r-skills { grid-template-columns: minmax(0, 1fr); }
   .pk-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 4px 16px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -591,6 +614,8 @@ body.editing .ph-label { display: none; }
   .r-sec h3 { padding-bottom: 5px; }
   .r-skills { padding-top: 6px; gap: 10px 24px; }
   .r-skills dd, .r-note, .r-edu, .sheet-contact { font-size: 10.5px; }
+  @page { margin: .32in .32in .25in; }
+  .sheet.rx { font-size: 9.6pt; padding: 0; }
 }
 </style>
 </head>
@@ -715,64 +740,81 @@ body.editing .ph-label { display: none; }
         </div>
       </div>
 
-      <article class="sheet" aria-label="Resume">
-        <header class="sheet-head">
-          <div>
-            <h2>Abigail Schutz</h2>
-            <p class="label">Hair &amp; Makeup Artist · Costume Technician · Scenic Painter</p>
+      <article class="sheet rx" aria-label="Resume">
+        <div class="rx-head">
+          <h2 class="rx-name">ABIGAIL SCHUTZ</h2>
+          <div class="rx-tag">-Hair &amp; Makeup Artist, Costume Technician, Scenic Painter-</div>
+          <img class="rx-logo" src="resume-logo.png" width="34" height="31" alt="">
+          <div class="rx-contact">
+            <div>abigailschutz013@gmail.com<br>Art Instagram: ab_schutz.art</div>
+            <div>She/Her</div>
           </div>
-          <p class="sheet-contact"><b>abigailschutz013@gmail.com</b> · Art Instagram @ab_schutz.art · She/Her</p>
-        </header>
-
-        <section class="r-sec">
-          <h3>Selected Experience</h3>
-          <div class="r-scroll"><table class="r-table r-exp"><tbody>
-              <tr class="r-group"><th colspan="4" scope="rowgroup">Hair &amp; Makeup Designer</th></tr>
-              <tr><td class="r-soft r-co">SUNY at Fredonia</td><td class="r-show">Cabaret</td><td class="r-soft">Dir. Jessica Hillman-McCord</td><td class="r-end">2026</td></tr>
-              <tr><td class="r-soft r-co">Wagon Wheel Center for the Arts</td><td class="r-show">Cats (Co-Designer)</td><td class="r-soft">Dir. Scott Michaels</td><td class="r-end">2026</td></tr>
-              <tr class="r-group"><th colspan="4" scope="rowgroup">Hair &amp; Makeup Wardrobe Maintenance</th></tr>
-              <tr><td class="r-soft r-co">Wagon Wheel Center for the Arts</td><td class="r-show">Cats</td><td class="r-soft">Des. Jen Dow</td><td class="r-end">2026</td></tr>
-              <tr><td class="r-soft r-co">Wagon Wheel Center for the Arts</td><td class="r-show">Carousel</td><td class="r-soft">Des. Jen Dow</td><td class="r-end">2026</td></tr>
-              <tr><td class="r-soft r-co">Wagon Wheel Center for the Arts</td><td class="r-show">Anything Goes</td><td class="r-soft">Des. Jen Dow</td><td class="r-end">2026</td></tr>
-              <tr><td class="r-soft r-co">Wagon Wheel Center for the Arts</td><td class="r-show">Footloose</td><td class="r-soft">Des. Jen Dow</td><td class="r-end">2026</td></tr>
-              <tr><td class="r-soft r-co">Wagon Wheel Center for the Arts</td><td class="r-show">Dial M for Murder</td><td class="r-soft">Des. Jen Dow</td><td class="r-end">2026</td></tr>
-              <tr class="r-group"><th colspan="4" scope="rowgroup">Wardrobe Crew</th></tr>
-              <tr><td class="r-soft r-co">SUNY at Fredonia</td><td class="r-show">Blithe Spirit</td><td class="r-soft">Dir. Paul W. Mockovak</td><td class="r-end">2026</td></tr>
-              <tr class="r-group"><th colspan="4" scope="rowgroup">Props Supervisor</th></tr>
-              <tr><td class="r-soft r-co">SUNY Fredonia Performing Arts Collaborative</td><td class="r-show">Little Shop of Horrors</td><td class="r-soft">Dir. Jalen Dalton</td><td class="r-end">2026</td></tr>
-              <tr class="r-group"><th colspan="4" scope="rowgroup">Stitcher</th></tr>
-              <tr><td class="r-soft r-co">SUNY at Fredonia</td><td class="r-show">The Complete Works of William Shakespeare (Abridged)</td><td class="r-soft">Des. Jessica Lustig</td><td class="r-end">2025</td></tr>
-              <tr class="r-group"><th colspan="4" scope="rowgroup">Costume Crafts Artisan</th></tr>
-              <tr><td class="r-soft r-co">SUNY at Fredonia</td><td class="r-show">The Lightning Thief: The Percy Jackson Musical</td><td class="r-soft">Des. Jamie Mattheus</td><td class="r-end">2025</td></tr>
-              <tr class="r-group"><th colspan="4" scope="rowgroup">Scenic Artist</th></tr>
-              <tr><td class="r-soft r-co">SUNY at Fredonia</td><td class="r-show">Merrins Fall Chamber Concert</td><td class="r-soft">Chor. Destiny Hernandez</td><td class="r-end">2025</td></tr>
-              <tr class="r-group"><th colspan="4" scope="rowgroup">Paint Crew</th></tr>
-              <tr><td class="r-soft r-co">The Hillman Memorial Association, with SUNY at Fredonia</td><td class="r-show">The Consul</td><td class="r-soft">Des. Hyla Stellhorn</td><td class="r-end">2025</td></tr>
-            </tbody></table></div>
-        </section>
-
-        <section class="r-sec">
-          <h3>Skills</h3>
-          <ul class="r-list"><li>Stage Makeup</li><li>Basic Cutting</li><li>Commissioned Artwork</li><li>Face Painting</li><li>Foam Puppet Construction</li><li>Crochet</li><li>Basic Wig Styling</li><li>Hand Drafting</li><li>Proficient in Microsoft Excel</li><li>Basic Hair Styling</li><li>Rendering</li><li>Photo Editing</li><li>Hand Sewing</li><li>Scenic Painting</li><li>First Aid</li><li>Machine Sewing (Domestic)</li><li>Drawing &amp; Painting</li><li>Valid NY Driver’s License</li></ul>
-        </section>
-
-        <section class="r-sec">
-          <h3>Education</h3>
-          <div class="r-edu">
-            <div><b>State University of New York at Fredonia</b><span>B.F.A. Production Design / Costume Design · Expected May 2029</span></div>
-            <div><b>Avon Central School, NY</b><span>Regents Diploma · June 2025</span></div>
-          </div>
-        </section>
-
-        <section class="r-sec">
-          <h3>Awards</h3>
-          <div class="r-edu"><div><b>President’s Award of Excellence</b><span>SUNY Fredonia (2025–2026)</span></div><div><b>Honors Award</b><span>SUNY Fredonia (2025–2026)</span></div><div><b>Walter Gloom Scholarship Recipient</b><span>SUNY Fredonia (2025–2026)</span></div><div><b>Steele Family Scholar</b><span>SUNY Fredonia (2025–2026)</span></div><div><b>Dean’s List</b><span>SUNY Fredonia (2025–2026)</span></div></div>
-        </section>
-
-        <section class="r-sec">
-          <h3>References</h3>
-          <p class="r-note">Available on request.</p>
-        </section>
+        </div>
+        <div class="rx-rule"></div>
+        
+        <h3>Selected Experience</h3>
+        <div class="rx-scroll"><table class="rx-exp">
+          <tr class="rx-role"><td colspan="4">HAIR &amp; MAKEUP DESIGNER</td></tr>
+          <tr><td class="rx-org">SUNY at Fredonia</td><td class="rx-show">Cabaret</td><td class="rx-dir">Dir. Jessica Hillman-McCord</td><td class="rx-yr">2026</td></tr>
+          <tr><td class="rx-org">Wagon Wheel Center for the Arts</td><td class="rx-show">Cats (Co-Designer)</td><td class="rx-dir">Dir. Scott Michaels</td><td class="rx-yr">2026</td></tr>
+        
+          <tr class="rx-role"><td colspan="4">HAIR &amp; MAKEUP WARDROBE MAINTENANCE</td></tr>
+          <tr><td class="rx-org">Wagon Wheel Center for the Arts</td><td class="rx-show">Cats</td><td class="rx-dir">Des. Jen Dow</td><td class="rx-yr">2026</td></tr>
+          <tr><td class="rx-org">Wagon Wheel Center for the Arts</td><td class="rx-show">Carousel</td><td class="rx-dir">Des. Jen Dow</td><td class="rx-yr">2026</td></tr>
+          <tr><td class="rx-org">Wagon Wheel Center for the Arts</td><td class="rx-show">Anything Goes</td><td class="rx-dir">Des. Jen Dow</td><td class="rx-yr">2026</td></tr>
+          <tr><td class="rx-org">Wagon Wheel Center for the Arts</td><td class="rx-show">Footloose</td><td class="rx-dir">Des. Jen Dow</td><td class="rx-yr">2026</td></tr>
+          <tr><td class="rx-org">Wagon Wheel Center for the Arts</td><td class="rx-show">Dial M for Murder</td><td class="rx-dir">Des. Jen Dow</td><td class="rx-yr">2026</td></tr>
+        
+          <tr class="rx-role"><td colspan="4">WARDROBE CREW</td></tr>
+          <tr><td class="rx-org">SUNY at Fredonia</td><td class="rx-show">Blithe Spirit</td><td class="rx-dir">Dir. Paul W. Mockovak</td><td class="rx-yr">2026</td></tr>
+        
+          <tr class="rx-role"><td colspan="4">PROPS SUPERVISOR</td></tr>
+          <tr><td class="rx-org">SUNY Fredonia Performing Arts Collaborative</td><td class="rx-show">Little Shop of Horrors</td><td class="rx-dir">Dir. Jalen Dalton</td><td class="rx-yr">2026</td></tr>
+        
+          <tr class="rx-role"><td colspan="4">STITCHER</td></tr>
+          <tr><td class="rx-org">SUNY at Fredonia</td><td class="rx-show">The Complete Works of William Shakespeare (Abridged)</td><td class="rx-dir">Des. Jessica Lustig</td><td class="rx-yr">2025</td></tr>
+        
+          <tr class="rx-role"><td colspan="4">COSTUME CRAFTS ARTISAN</td></tr>
+          <tr><td class="rx-org">SUNY at Fredonia</td><td class="rx-show">The Lightning Thief: The Percy Jackson Musical</td><td class="rx-dir">Des. Jamie Mattheus</td><td class="rx-yr">2025</td></tr>
+        
+          <tr class="rx-role"><td colspan="4">SCENIC ARTIST</td></tr>
+          <tr><td class="rx-org">SUNY at Fredonia</td><td class="rx-show">Merrins Fall Chamber Concert</td><td class="rx-dir">Chor. Destiny Hernandez</td><td class="rx-yr">2025</td></tr>
+        
+          <tr class="rx-role"><td colspan="4">PAINT CREW</td></tr>
+          <tr><td class="rx-org">The Hillman Memorial Association, with SUNY at Fredonia</td><td class="rx-show">The Consul</td><td class="rx-dir">Des. Hyla Stellhorn</td><td class="rx-yr">2025</td></tr>
+        </table></div>
+        
+        <div class="rx-rule"></div>
+        <h3>Skills</h3>
+        <div class="rx-grid">
+          <div>Stage Makeup</div><div>Basic Cutting</div><div>Commissioned Artwork</div>
+          <div>Face Painting</div><div>Foam Puppet Construction</div><div>Crochet</div>
+          <div>Basic Wig Styling</div><div>Hand Drafting</div><div>Proficient in Microsoft Excel</div>
+          <div>Basic Hair Styling</div><div>Rendering</div><div>Photo Editing</div>
+          <div>Hand Sewing</div><div>Scenic Painting</div><div>First Aid</div>
+          <div>Machine Sewing (Domestic)</div><div>Drawing &amp; Painting</div><div>Valid NY Driver’s License</div>
+        </div>
+        
+        <div class="rx-rule"></div>
+        <h3>Education and Related Awards</h3>
+        <div class="rx-two">
+          <div>State University of New York at Fredonia</div><div>B.F.A Production Design/Costume Design (Expected Graduation Date: May 2029)</div>
+          <div>Avon Central School, NY</div><div>Regents Diploma (Graduation Date: June 2025)</div>
+        </div>
+        
+        <div class="rx-rule"></div>
+        <h3>Awards</h3>
+        <div class="rx-two">
+          <div>President’s Award of Excellence</div><div>SUNY Fredonia (2025-2026)</div>
+          <div>Honors Award</div><div>SUNY Fredonia (2025-2026)</div>
+          <div>Walter Gloom Scholarship Recipient</div><div>SUNY Fredonia (2025-2026)</div>
+          <div>Steele Family Scholar</div><div>SUNY Fredonia (2025-2026)</div>
+          <div>Dean’s List</div><div>SUNY Fredonia (2025-2026)</div>
+        </div>
+        
+        <div class="rx-rule"></div>
+        <h3>References</h3>
+        <p class="rx-note">Available on request.</p>
       </article>
     </section>
   </div>
