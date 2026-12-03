@@ -30,4 +30,11 @@ head = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n')
 i = page.index("</style>") + len("</style>")
 open("index.html", "w", encoding="utf-8").write(head + page[:i] + "\n</head>\n<body>" + page[i:] + "\n</body>\n</html>\n")
-print(f"photo list: {len(lib)} photos | portfolio.html {len(src) // 1024} KB | index.html rebuilt")
+# 3. artifact.html: the Claude editor page as a complete document (the page Claude publishes as index.html).
+#    Same page as portfolio.html, wrapped in the skeleton the editor has always been served in.
+skeleton = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+            'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
+            'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
+open("artifact.html", "w", encoding="utf-8").write(skeleton + src.rstrip("\n") + "\n\n</body></html>\n")
+print(f"photo list: {len(lib)} photos | portfolio.html {len(src) // 1024} KB | index.html and artifact.html rebuilt")
