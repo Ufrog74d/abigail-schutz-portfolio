@@ -735,7 +735,7 @@ body.editing .ph-label { display: none; }
           <h1>Resume</h1>
         </div>
         <div class="resume-actions">
-          <a class="btn solid" href="resume.pdf" target="_blank" rel="noopener"><span class="dl-icon" aria-hidden="true"></span>Download PDF</a>
+          <a class="btn solid" href="resume.pdf" download="Abigail Schutz Resume.pdf" type="application/pdf"><span class="dl-icon" aria-hidden="true"></span>Download PDF</a>
           <p>One page · updated December 2026</p>
         </div>
       </div>
@@ -1514,6 +1514,23 @@ function renderAll() {
   renderNav(); renderHome(); renderPersonal(); renderAbout();
   if (currentProject && !document.getElementById("view-project").hidden) renderProject(currentProject);
 }
+
+/* ---------- Resume download ----------
+   On abigailschutz.com the link's download attribute saves the PDF. Inside Claude's artifact viewer
+   plain downloads are blocked, so there the file goes through the viewer's "downloads" save prompt. */
+document.querySelectorAll("a[download]").forEach(a => a.addEventListener("click", async e => {
+  if (!(window.claude && typeof window.claude.use === "function")) return;
+  e.preventDefault();
+  try {
+    const downloads = await window.claude.use("downloads");
+    if (!downloads) throw { code: "unavailable" };
+    const blob = await (await fetch(a.getAttribute("href"))).blob();
+    await downloads.save({ filename: a.getAttribute("download"), data: blob });
+  } catch (err) {
+    if (err && (err.code === "declined" || err.code === "rate_limited")) return;
+    window.open(a.href, "_blank", "noopener");
+  }
+}));
 
 /* ---------- Lightbox ---------- */
 const lb = document.getElementById("lightbox");
